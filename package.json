@@ -1,0 +1,29 @@
+{
+  "name": "app-n-capas-tareas",
+  "version": "1.0.0",
+  "description": "Aplicación web sencilla con arquitectura n-capas usando NeonDB",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": [
+    "arquitectura",
+    "n-capas",
+    "tareas",
+    "postgresql",
+    "neon"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "pg": "^8.11.0",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

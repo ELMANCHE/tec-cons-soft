@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - N-Layer Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            color: #e0e6ff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #00ff41;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            color: #00ff41;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+
+        .subtitle {
+            font-size: 0.9em;
+            color: #00d4ff;
+        }
+
+        .card {
+            background: #1a1f3a;
+            border: 2px solid #00ff41;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+        h2 {
+            color: #00ff41;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #00d4ff;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #0a0e27;
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #00ff4155;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #00ff41;
+            color: #0a0e27;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        button:hover {
+            background: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .task-list {
+            margin-top: 15px;
+        }
+
+        .task-item {
+            background: #0a0e27;
+            border-left: 3px solid #00d4ff;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            border-left-color: #00ff41;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+        }
+
+        .task-item.completed {
+            opacity: 0.5;
+            border-left-color: #ff006e;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #00ff4177;
+        }
+
+        .task-content {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .task-title {
+            font-weight: bold;
+            color: #00ff41;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .task-description {
+            font-size: 0.85em;
+            color: #00d4ff;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .btn-action {
+            padding: 8px 12px;
+            border: 1px solid;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+        }
+
+        .btn-toggle {
+            border-color: #00ff41;
+            color: #00ff41;
+        }
+
+        .btn-toggle:hover {
+            background: #00ff41;
+            color: #0a0e27;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+
+        .btn-delete {
+            border-color: #ff006e;
+            color: #ff006e;
+        }
+
+        .btn-delete:hover {
+            background: #ff006e;
+            color: #0a0e27;
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.5);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #00d4ff;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #00ff41;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #ff006e22;
+            border: 1px solid #ff006e;
+            color: #ff006e;
+        }
+
+        .success {
+            background: #00ff4122;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+        }
+
+        .architecture-info {
+            background: #0a0e27;
+            border: 1px solid #00d4ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .architecture-info h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .architecture-info ul {
+            margin-left: 20px;
+            line-height: 1.8;
+            color: #00ff41;
+        }
+
+        .architecture-info li {
+            margin-bottom: 6px;
+        }
+
+        .architecture-info strong {
+            color: #ff006e;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .task-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .task-actions {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+            }
+
+            .btn-action {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TASK MANAGER</h1>
+            <p class="subtitle">N-Layer Architecture Application</p>
+        </header>
+
+        <div class="card">
+            <h2>NEW TASK</h2>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Title *</label>
+                    <input type="text" id="taskTitle" placeholder="Enter task title..." required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Description</label>
+                    <textarea id="taskDescription" placeholder="Add task details..."></textarea>
+                </div>
+                <button type="submit">CREATE</button>
+            </form>
+
+            <div id="message"></div>
+        </div>
+
+        <div class="card">
+            <h2>TASKS</h2>
+            <div id="taskList" class="task-list">
+                <div class="loading">LOADING...</div>
+            </div>
+        </div>
+
+        <div class="card architecture-info">
+            <h3>ARCHITECTURE</h3>
+            <ul>
+                <li><strong>Presentation:</strong> User interface and HTTP handling</li>
+                <li><strong>Business:</strong> Validation and business logic</li>
+                <li><strong>Data:</strong> Database access and persistence</li>
+                <li><strong>Database:</strong> NeonDB PostgreSQL storage</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/tasks';
+
+        loadTasks();
+        document.getElementById('taskForm').addEventListener('submit', createTask);
+
+        async function loadTasks() {
+            try {
+                const response = await fetch(API_URL);
+                const result = await response.json();
+                const taskList = document.getElementById('taskList');
+
+                if (result.success && result.data.length > 0) {
+                    taskList.innerHTML = result.data.map(task => `
+                        <div class="task-item ${task.completed ? 'completed' : ''}">
+                            <div class="task-content" onclick="toggleTask(${task.id})">
+                                <div class="task-title">${escapeHtml(task.title)}</div>
+                                ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ''}
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn-action btn-toggle" onclick="toggleTask(${task.id})">
+                                    ${task.completed ? 'UNDO' : 'COMPLETE'}
+                                </button>
+                                <button class="btn-action btn-delete" onclick="deleteTask(${task.id})">DELETE</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    taskList.innerHTML = '<div class="empty-state">No tasks available. Create one to get started.</div>';
+                }
+            } catch (error) {
+                document.getElementById('taskList').innerHTML = '<div class="error">Error loading tasks</div>';
+            }
+        }
+
+        async function createTask(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+
+            if (!title) {
+                showMessage('Title is required', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Task created successfully', 'success');
+                    document.getElementById('taskForm').reset();
+                    loadTasks();
+                } else {
+                    showMessage(result.error || 'Error creating task', 'error');
+                }
+            } catch (error) {
+                showMessage('Error creating task', 'error');
+            }
+        }
+
+        async function toggleTask(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}/toggle`, {
+                    method: 'PATCH'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    loadTasks();
+                } else {
+                    showMessage(result.error || 'Error updating', 'error');
+                }
+            } catch (error) {
+                showMessage('Error updating task', 'error');
+            }
+        }
+
+        async function deleteTask(id) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Task deleted successfully', 'success');
+                    loadTasks();
+                } else {
+                    showMessage(result.error || 'Error deleting', 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting task', 'error');
+            }
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
