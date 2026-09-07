@@ -65,6 +65,22 @@ app.patch('/api/tasks/:id/toggle', TaskController.toggleTaskCompletion);
 // DELETE /api/tasks/:id - Eliminar una tarea
 app.delete('/api/tasks/:id', TaskController.deleteTask);
 
+// Rutas con estado
+
+// GET /api/stats/visits - Obtener estadísticas de visitas (Stateful)
+app.get('/api/stats/visits', TaskController.getVisitStats);
+
+// POST /api/cache/clear - Limpiar caché (Stateful)
+app.post('/api/cache/clear', TaskController.clearCache);
+
+// Rutas sin estado
+
+// GET /api/stats/tasks - Obtener estadísticas de tareas (Stateless)
+app.get('/api/stats/tasks', TaskController.getTaskStats);
+
+// GET /api/tasks/filter/:status - Filtrar tareas por estado (Stateless)
+app.get('/api/tasks/filter/:status', TaskController.filterTasksByStatus);
+
 // ========================
 // MANEJO DE ERRORES
 // ========================

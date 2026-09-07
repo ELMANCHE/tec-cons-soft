@@ -144,4 +144,70 @@ export class TaskController {
       });
     }
   }
+
+  // Endpoints con estado
+  static getVisitStats(req, res) {
+    try {
+      const stats = TaskService.getVisitStats();
+      res.status(200).json(stats);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+        message: 'Error retrieving visit statistics'
+      });
+    }
+  }
+
+  // GET /api/stats/visits
+  static clearCache(req, res) {
+    try {
+      const result = TaskService.clearCache();
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+        message: 'Error clearing cache'
+      });
+    }
+  }
+
+  // POST /api/cache/clear
+  static async getTaskStats(req, res) {
+    try {
+      const stats = await TaskService.getTaskStats();
+      res.status(200).json(stats);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+        message: 'Error retrieving task statistics'
+      });
+    }
+  }
+
+  // GET /api/tasks/filter/:status
+  static async filterTasksByStatus(req, res) {
+    try {
+      const { status } = req.params;
+      
+      if (!['completed', 'pending', 'all'].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid status. Use: completed, pending, or all',
+          message: 'Invalid filter parameter'
+        });
+      }
+      
+      const result = await TaskService.filterTasksByStatus(status);
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+        message: 'Error filtering tasks'
+      });
+    }
+  }
 }
