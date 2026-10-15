@@ -2,13 +2,19 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { TaskController } from './presentation/controllers/TaskController.js';
+import { WebSocketController } from './presentation/controllers/WebSocketController.js';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { createServer } from 'http';
+import './config/i18n.js';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Crear servidor HTTP para Socket.io
+const httpServer = createServer(app);
 
 // Obtener __dirname para módulos ES
 const __filename = fileURLToPath(import.meta.url);
@@ -110,6 +116,9 @@ app.use((err, req, res, next) => {
 // INICIAR SERVIDOR
 // ========================
 
-app.listen(PORT, () => {
+// Inicializar WebSocket
+WebSocketController.initialize(httpServer);
+
+httpServer.listen(PORT, () => {
   console.log(`\nServer running on port ${PORT}\nURL: http://localhost:${PORT}\n`);
 });

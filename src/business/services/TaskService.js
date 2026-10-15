@@ -1,5 +1,6 @@
 import { TaskRepository } from '../../data/repositories/TaskRepository.js';
 import { Task } from '../../models/Task.js';
+import { WebSocketController } from '../../presentation/controllers/WebSocketController.js';
 
 // Estado global - contador de visitas
 let visitCounter = {
@@ -75,11 +76,14 @@ export class TaskService {
       }
 
       const newTask = await TaskRepository.createTask(title, description);
-      
+
       // Limpiar caché
       taskCache.data = null;
       taskCache.timestamp = null;
-      
+
+      // Emitir evento WebSocket
+      WebSocketController.emitTaskCreated(newTask);
+
       return newTask;
     } catch (error) {
       throw error;
@@ -114,11 +118,14 @@ export class TaskService {
 
       // Actualizar la tarea
       const updatedTask = await TaskRepository.updateTask(id, title, description, completed);
-      
+
       // Limpiar caché
       taskCache.data = null;
       taskCache.timestamp = null;
-      
+
+      // Emitir evento WebSocket
+      WebSocketController.emitTaskUpdated(updatedTask);
+
       return updatedTask;
     } catch (error) {
       throw error;
@@ -144,11 +151,14 @@ export class TaskService {
 
       // Toglear la completación
       const updatedTask = await TaskRepository.toggleTaskCompletion(id);
-      
+
       // Limpiar caché
       taskCache.data = null;
       taskCache.timestamp = null;
-      
+
+      // Emitir evento WebSocket
+      WebSocketController.emitTaskToggled(updatedTask);
+
       return updatedTask;
     } catch (error) {
       throw error;
@@ -174,11 +184,16 @@ export class TaskService {
 
       // Eliminar la tarea
       const deleted = await TaskRepository.deleteTask(id);
-      
+
       // Limpiar caché
       taskCache.data = null;
       taskCache.timestamp = null;
-      
+
+      // Emitir evento WebSocket
+      if (deleted) {
+        WebSocketController.emitTaskDeleted(id);
+      }
+
       return deleted;
     } catch (error) {
       throw error;

@@ -1,4 +1,5 @@
 import { TaskService } from '../../business/services/TaskService.js';
+import i18next from '../../config/i18n.js';
 
 export class TaskController {
   
@@ -8,13 +9,13 @@ export class TaskController {
       res.status(200).json({
         success: true,
         data: tasks,
-        message: 'Tasks retrieved successfully'
+        message: i18next.t('taskUpdated')
       });
     } catch (error) {
       res.status(500).json({
         success: false,
         error: error.message,
-        message: 'Error retrieving tasks'
+        message: i18next.t('errorLoading')
       });
     }
   }
@@ -26,13 +27,13 @@ export class TaskController {
       res.status(200).json({
         success: true,
         data: task,
-        message: 'Task retrieved successfully'
+        message: i18next.t('taskUpdated')
       });
     } catch (error) {
       res.status(404).json({
         success: false,
         error: error.message,
-        message: 'Task not found'
+        message: i18next.t('errorLoading')
       });
     }
   }
@@ -44,8 +45,8 @@ export class TaskController {
       if (!title) {
         return res.status(400).json({
           success: false,
-          error: 'Title is required',
-          message: 'Missing required fields'
+          error: i18next.t('titleRequired'),
+          message: i18next.t('titleRequired')
         });
       }
 
@@ -53,14 +54,14 @@ export class TaskController {
       res.status(201).json({
         success: true,
         data: newTask,
-        message: 'Task created successfully'
+        message: i18next.t('taskCreated')
       });
     } catch (error) {
       const statusCode = error.message.includes('already exists') ? 409 : 400;
       res.status(statusCode).json({
         success: false,
         error: error.message,
-        message: 'Error creating task'
+        message: i18next.t('errorCreating')
       });
     }
   }
@@ -73,8 +74,8 @@ export class TaskController {
       if (!title) {
         return res.status(400).json({
           success: false,
-          error: 'Title is required',
-          message: 'Missing required fields'
+          error: i18next.t('titleRequired'),
+          message: i18next.t('titleRequired')
         });
       }
 
@@ -88,14 +89,14 @@ export class TaskController {
       res.status(200).json({
         success: true,
         data: updatedTask,
-        message: 'Task updated successfully'
+        message: i18next.t('taskUpdated')
       });
     } catch (error) {
       const statusCode = error.message.includes('not found') ? 404 : 400;
       res.status(statusCode).json({
         success: false,
         error: error.message,
-        message: 'Error updating task'
+        message: i18next.t('errorUpdating')
       });
     }
   }
@@ -107,14 +108,14 @@ export class TaskController {
       res.status(200).json({
         success: true,
         data: updatedTask,
-        message: 'Task status updated'
+        message: i18next.t('taskUpdated')
       });
     } catch (error) {
       const statusCode = error.message.includes('not found') ? 404 : 400;
       res.status(statusCode).json({
         success: false,
         error: error.message,
-        message: 'Error updating status'
+        message: i18next.t('errorUpdating')
       });
     }
   }
@@ -127,12 +128,12 @@ export class TaskController {
       if (deleted) {
         res.status(200).json({
           success: true,
-          message: 'Task deleted successfully'
+          message: i18next.t('taskDeleted')
         });
       } else {
         res.status(404).json({
           success: false,
-          message: 'Task not found'
+          message: i18next.t('errorLoading')
         });
       }
     } catch (error) {
@@ -140,7 +141,7 @@ export class TaskController {
       res.status(statusCode).json({
         success: false,
         error: error.message,
-        message: 'Error deleting task'
+        message: i18next.t('errorDeleting')
       });
     }
   }
