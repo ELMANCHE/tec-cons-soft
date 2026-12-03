@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulta los países por región, sus idiomas y sus nombres nativos.">
+    <title>Países del mundo</title>
+    <link rel="stylesheet" href="/countries.css">
+    <script src="/countries.js" defer></script>
+</head>
+<body>
+    <main class="page">
+        <header class="page-header">
+            <a class="back-link" href="/">← Volver al gestor de tareas</a>
+            <p class="eyebrow">EXPLORADOR GEOGRÁFICO</p>
+            <h1>Países del mundo</h1>
+            <p class="intro">Elige una región y un país para consultar sus idiomas y nombre nativo.</p>
+        </header>
+
+        <section class="panel" aria-labelledby="selection-title">
+            <h2 id="selection-title">Selecciona un país</h2>
+            <div class="select-grid">
+                <div class="field">
+                    <label for="region-select">Región</label>
+                    <select id="region-select" name="region">
+                        <option value="">Selecciona una región</option>
+                        <option value="Africa">África</option>
+                        <option value="Americas">América</option>
+                        <option value="Asia">Asia</option>
+                        <option value="Europe">Europa</option>
+                        <option value="Oceania">Oceanía</option>
+                        <option value="Antarctic">Antártida</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="country-select">País</label>
+                    <select id="country-select" name="country" disabled>
+                        <option value="">Primero selecciona una región</option>
+                    </select>
+                </div>
+            </div>
+            <p id="status" class="status" role="status" aria-live="polite">
+                Selecciona una región para cargar sus países.
+            </p>
+        </section>
+
+        <section id="country-details" class="panel details" aria-labelledby="country-title" hidden>
+            <div class="details-heading">
+                <span id="country-flag" class="country-flag" aria-hidden="true"></span>
+                <div>
+                    <p class="eyebrow">INFORMACIÓN DEL PAÍS</p>
+                    <h2 id="country-title"></h2>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Idioma</th>
+                            <th scope="col">Nombre nativo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="country-data"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            Datos proporcionados por
+            <a href="https://countries.dev/docs/api/region" target="_blank" rel="noreferrer">countries.dev</a>.
+        </footer>
+    </main>
+</body>
+</html>

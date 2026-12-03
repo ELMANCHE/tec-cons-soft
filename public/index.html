@@ -98,6 +98,23 @@
             min-height: 80px;
         }
 
+        select {
+            width: 100%;
+            padding: 12px;
+            background: #0a0e27;
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
         button {
             width: 100%;
             padding: 12px;
@@ -304,10 +321,28 @@
             <div style="margin-top: 15px;">
                 <button onclick="changeLanguage('es')" style="width: auto; padding: 8px 16px; margin-right: 10px;">Español</button>
                 <button onclick="changeLanguage('en')" style="width: auto; padding: 8px 16px;">English</button>
+                <a href="/countries.html" style="display: inline-block; margin-left: 10px; padding: 8px 16px; border: 1px solid #00d4ff; border-radius: 4px; color: #00d4ff; text-decoration: none;">PAÍSES</a>
+                <button id="logoutBtn" onclick="logout()" style="display: none; width: auto; padding: 8px 16px; margin-left: 10px; background: #ff006e; color: #0a0e27;">SALIR</button>
             </div>
         </header>
 
-        <div class="card">
+        <div class="card" id="loginCard">
+            <h2>INICIAR SESIÓN</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Usuario *</label>
+                    <input type="text" id="loginUsername" placeholder="Ingrese su usuario..." required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña *</label>
+                    <input type="password" id="loginPassword" placeholder="Ingrese su contraseña..." required>
+                </div>
+                <button type="submit">ENTRAR</button>
+            </form>
+            <div id="loginMessage"></div>
+        </div>
+
+        <div class="card" id="newTaskCard" hidden>
             <h2>NEW TASK</h2>
             <form id="taskForm">
                 <div class="form-group">
@@ -324,14 +359,21 @@
             <div id="message"></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="tasksCard" hidden>
             <h2>TASKS</h2>
+            <div class="filter-bar">
+                <select id="taskFilter">
+                    <option value="all">ALL</option>
+                    <option value="pending">PENDING</option>
+                    <option value="completed">COMPLETED</option>
+                </select>
+            </div>
             <div id="taskList" class="task-list">
                 <div class="loading">LOADING...</div>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="externalApiCard" hidden>
             <h2>EXTERNAL API</h2>
             <div id="externalApiContent">
                 <div class="loading">LOADING...</div>
@@ -339,7 +381,7 @@
             <button onclick="loadExternalData()" style="margin-top: 15px;">REFRESH DATA</button>
         </div>
 
-        <div class="card architecture-info">
+        <div class="card architecture-info" id="archCard" hidden>
             <h3>ARCHITECTURE</h3>
             <ul>
                 <li><strong>Presentation:</strong> User interface and HTTP handling</li>
@@ -350,7 +392,7 @@
         </div>
     </div>
 
-    <script src="/socket.io.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
     <script>
         // Configuración i18next
         const translations = {
@@ -381,6 +423,18 @@
                 errorDeleting: 'Error al eliminar tarea',
                 externalApi: 'API EXTERNA',
                 errorExternal: 'Error al cargar datos externos',
+                login: 'INICIAR SESIÓN',
+                username: 'Usuario *',
+                usernamePlaceholder: 'Ingrese su usuario...',
+                password: 'Contraseña *',
+                passwordPlaceholder: 'Ingrese su contraseña...',
+                enter: 'ENTRAR',
+                logout: 'SALIR',
+                filterAll: 'TODAS',
+                filterPending: 'PENDIENTES',
+                filterCompleted: 'COMPLETADAS',
+                loginError: 'Usuario o contraseña incorrectos',
+                sessionExpired: 'Sesión expirada. Inicie sesión nuevamente.',
                 architecture: 'ARQUITECTURA',
                 presentation: 'Presentación: Interfaz de usuario y manejo HTTP',
                 business: 'Negocio: Validación y lógica de negocio',
@@ -414,6 +468,18 @@
                 errorDeleting: 'Error deleting task',
                 externalApi: 'EXTERNAL API',
                 errorExternal: 'Error loading external data',
+                login: 'LOGIN',
+                username: 'Username *',
+                usernamePlaceholder: 'Enter your username...',
+                password: 'Password *',
+                passwordPlaceholder: 'Enter your password...',
+                enter: 'LOGIN',
+                logout: 'LOGOUT',
+                filterAll: 'ALL',
+                filterPending: 'PENDING',
+                filterCompleted: 'COMPLETED',
+                loginError: 'Invalid username or password',
+                sessionExpired: 'Session expired. Please log in again.',
                 architecture: 'ARCHITECTURE',
                 presentation: 'Presentation: User interface and HTTP handling',
                 business: 'Business: Validation and business logic',
@@ -461,64 +527,189 @@
             archItems[1].innerHTML = `<strong>Business:</strong> ${t('business')}`;
             archItems[2].innerHTML = `<strong>Data:</strong> ${t('data')}`;
             archItems[3].innerHTML = `<strong>Database:</strong> ${t('database')}`;
+
+            // Login y filtro
+            document.querySelector('#loginCard h2').textContent = t('login');
+            document.querySelector('label[for="loginUsername"]').textContent = t('username');
+            document.querySelector('#loginUsername').placeholder = t('usernamePlaceholder');
+            document.querySelector('label[for="loginPassword"]').textContent = t('password');
+            document.querySelector('#loginPassword').placeholder = t('passwordPlaceholder');
+            document.querySelector('#loginForm button').textContent = t('enter');
+            document.getElementById('logoutBtn').textContent = t('logout');
+            const filterOptions = document.querySelectorAll('#taskFilter option');
+            filterOptions[0].textContent = t('filterAll');
+            filterOptions[1].textContent = t('filterPending');
+            filterOptions[2].textContent = t('filterCompleted');
         }
 
         const API_URL = 'http://localhost:3000/api/tasks';
         const EXTERNAL_API_URL = 'https://jsonplaceholder.typicode.com/posts/1';
+        const AUTH_URL = 'http://localhost:3000/api/auth';
 
-        // Conexión WebSocket
-        const socket = io('http://localhost:3000');
+        let authToken = localStorage.getItem('token');
+        let socket = null;
 
-        socket.on('connect', () => {
-            console.log('Conectado al servidor WebSocket');
-            socket.emit('join');
+        // Web Worker: filtra y ordena tareas fuera del hilo principal de la UI
+        const tasksWorker = new Worker('/tasks.worker.js');
+        const workerFilter = (tasks, filter) => new Promise((resolve) => {
+            tasksWorker.onmessage = (event) => resolve(event.data);
+            tasksWorker.postMessage({ tasks, filter });
         });
 
-        socket.on('disconnect', () => {
-            console.log('Desconectado del servidor WebSocket');
-        });
+        // fetch autenticado con JWT
+        async function apiFetch(url, options = {}) {
+            const headers = {
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            };
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
 
-        // Escuchar eventos de tareas
-        socket.on('task:created', (task) => {
-            console.log('Nueva tarea creada:', task);
-            loadTasks();
-        });
+            const response = await fetch(url, { ...options, headers });
 
-        socket.on('task:updated', (task) => {
-            console.log('Tarea actualizada:', task);
-            loadTasks();
-        });
+            if (response.status === 401) {
+                logout(t('sessionExpired'));
+                throw new Error('Unauthorized');
+            }
+            return response;
+        }
 
-        socket.on('task:toggled', (task) => {
-            console.log('Estado de tarea cambiado:', task);
-            loadTasks();
-        });
+        function connectSocket() {
+            socket = io('http://localhost:3000', { auth: { token: authToken } });
 
-        socket.on('task:deleted', (data) => {
-            console.log('Tarea eliminada:', data);
-            loadTasks();
-        });
+            socket.on('connect', () => {
+                console.log('Conectado al servidor WebSocket');
+                socket.emit('join');
+            });
 
-        socket.on('tasks:reload', () => {
-            console.log('Recargando tareas...');
-            loadTasks();
-        });
+            socket.on('disconnect', () => {
+                console.log('Desconectado del servidor WebSocket');
+            });
 
-        loadTasks();
-        loadExternalData();
-        document.getElementById('taskForm').addEventListener('submit', createTask);
+            socket.on('connect_error', (err) => {
+                console.error('Error de conexión WebSocket:', err.message);
+            });
 
-        // Inicializar traducciones
-        updateUITranslations();
+            // Escuchar eventos de tareas
+            socket.on('task:created', (task) => {
+                console.log('Nueva tarea creada:', task);
+                loadTasks();
+            });
+
+            socket.on('task:updated', (task) => {
+                console.log('Tarea actualizada:', task);
+                loadTasks();
+            });
+
+            socket.on('task:toggled', (task) => {
+                console.log('Estado de tarea cambiado:', task);
+                loadTasks();
+            });
+
+            socket.on('task:deleted', (data) => {
+                console.log('Tarea eliminada:', data);
+                loadTasks();
+            });
+
+            socket.on('tasks:reload', () => {
+                console.log('Recargando tareas...');
+                loadTasks();
+            });
+        }
+
+        function showApp() {
+            document.getElementById('loginCard').hidden = true;
+            ['newTaskCard', 'tasksCard', 'externalApiCard', 'archCard'].forEach(id => {
+                document.getElementById(id).hidden = false;
+            });
+            document.getElementById('logoutBtn').style.display = 'inline-block';
+        }
+
+        function showLogin(message) {
+            ['newTaskCard', 'tasksCard', 'externalApiCard', 'archCard'].forEach(id => {
+                document.getElementById(id).hidden = true;
+            });
+            document.getElementById('loginCard').hidden = false;
+            document.getElementById('logoutBtn').style.display = 'none';
+            if (message) {
+                const div = document.getElementById('loginMessage');
+                div.innerHTML = `<div class="message error">${message}</div>`;
+                setTimeout(() => { div.innerHTML = ''; }, 4000);
+            }
+        }
+
+        async function login(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${AUTH_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    authToken = result.data.token;
+                    localStorage.setItem('token', authToken);
+                    document.getElementById('loginForm').reset();
+                    showApp();
+                    connectSocket();
+                    loadTasks();
+                    loadExternalData();
+                } else {
+                    showLogin(t('loginError'));
+                }
+            } catch (error) {
+                showLogin(t('loginError'));
+            }
+        }
+
+        function logout(message) {
+            authToken = null;
+            localStorage.removeItem('token');
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+            }
+            showLogin(message);
+        }
+
+        function init() {
+            document.getElementById('loginForm').addEventListener('submit', login);
+            document.getElementById('taskForm').addEventListener('submit', createTask);
+            document.getElementById('taskFilter').addEventListener('change', loadTasks);
+
+            // Inicializar traducciones
+            updateUITranslations();
+
+            if (authToken) {
+                showApp();
+                connectSocket();
+                loadTasks();
+                loadExternalData();
+            }
+        }
+
+        init();
 
         async function loadTasks() {
             try {
-                const response = await fetch(API_URL);
+                const response = await apiFetch(API_URL);
                 const result = await response.json();
                 const taskList = document.getElementById('taskList');
+                const filter = document.getElementById('taskFilter').value;
 
-                if (result.success && result.data.length > 0) {
-                    taskList.innerHTML = result.data.map(task => `
+                const tasks = (result.success && Array.isArray(result.data)) ? result.data : [];
+                // El filtrado y ordenamiento se realiza en el Web Worker
+                const filteredTasks = await workerFilter(tasks, filter);
+
+                if (filteredTasks.length > 0) {
+                    taskList.innerHTML = filteredTasks.map(task => `
                         <div class="task-item ${task.completed ? 'completed' : ''}">
                             <div class="task-content" onclick="toggleTask(${task.id})">
                                 <div class="task-title">${escapeHtml(task.title)}</div>
@@ -552,7 +743,7 @@
             }
 
             try {
-                const response = await fetch(API_URL, {
+                const response = await apiFetch(API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ title, description })
@@ -574,7 +765,7 @@
 
         async function toggleTask(id) {
             try {
-                const response = await fetch(`${API_URL}/${id}/toggle`, {
+                const response = await apiFetch(`${API_URL}/${id}/toggle`, {
                     method: 'PATCH'
                 });
 
@@ -594,7 +785,7 @@
             if (!confirm(t('deleteConfirm'))) return;
 
             try {
-                const response = await fetch(`${API_URL}/${id}`, {
+                const response = await apiFetch(`${API_URL}/${id}`, {
                     method: 'DELETE'
                 });
 

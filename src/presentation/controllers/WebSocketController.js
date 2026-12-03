@@ -1,16 +1,30 @@
 import { Server } from 'socket.io';
+import { AuthService } from '../../business/services/AuthService.js';
 
 export class WebSocketController {
   static io = null;
 
   //Inicializa el servidor Socket.io
-   
+
   static initialize(httpServer) {
     this.io = new Server(httpServer, {
       cors: {
         origin: '*',
         methods: ['GET', 'POST']
       }
+    });
+
+    // Autenticación JWT en el handshake de Socket.io
+    this.io.use((socket, next) => {
+      const token = socket.handshake.auth?.token;
+      const decoded = token ? AuthService.verifyToken(token) : null;
+
+      if (!decoded) {
+        return next(new Error('Authentication required'));
+      }
+
+      socket.user = decoded;
+      next();
     });
 
     this.io.on('connection', (socket) => {

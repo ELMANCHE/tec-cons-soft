@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # Servicio de la aplicación Node.js
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - PORT=3000
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Base de datos (opcional para desarrollo local)
+  # Para producción con NeonDB, no necesitas este servicio
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-neodb}
+      POSTGRES_USER: ${POSTGRES_USER:-neodb_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    restart: unless-stopped
+    networks:
+      - app-network
+    # Solo descomenta si usas PostgreSQL local en lugar de NeonDB
+    # profiles: ["local"]
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+
+# ========================
+# INSTRUCCIONES DE USO
+# ========================
+
+# 1. Desarrollo local (sin Docker):
+#    npm install
+#    npm run dev
+
+# 2. Desarrollo con Docker:
+#    docker-compose up
+
+# 3. Producción (con NeonDB):
+#    - Comenta o elimina el servicio 'db'
+#    - Asegúrate que DATABASE_URL apunte a NeonDB
+#    - docker-compose up -d
+
+# 4. Ver logs:
+#    docker-compose logs -f app
+
+# 5. Detener:
+#    docker-compose down
+
+# 6. Limpiar todo:
+#    docker-compose down -v
