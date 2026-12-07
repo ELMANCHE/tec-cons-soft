@@ -5,18 +5,18 @@ import { TaskController } from './presentation/controllers/TaskController.js';
 import { AuthController } from './presentation/controllers/AuthController.js';
 import { WebSocketController } from './presentation/controllers/WebSocketController.js';
 import { authenticate } from './presentation/middleware/authMiddleware.js';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname } from 'path';
 import { createServer } from 'http';
 import './config/i18n.js';
 
 dotenv.config();
 
-const app = express();
+export const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Crear servidor HTTP para Socket.io
-const httpServer = createServer(app);
+export const httpServer = createServer(app);
 
 // Obtener __dirname para módulos ES
 const __filename = fileURLToPath(import.meta.url);
@@ -135,6 +135,8 @@ app.use((err, req, res, next) => {
 // Inicializar WebSocket
 WebSocketController.initialize(httpServer);
 
-httpServer.listen(PORT, () => {
-  console.log(`\nServer running on port ${PORT}\nURL: http://localhost:${PORT}\n`);
-});
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  httpServer.listen(PORT, () => {
+    console.log(`\nServer running on port ${PORT}\nURL: http://localhost:${PORT}\n`);
+  });
+}

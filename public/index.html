@@ -3,393 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Manager - N-Layer Architecture</title>
+    <title>Task Manager - Gestor de tareas</title>
     <script src="https://cdn.jsdelivr.net/npm/i18next@23.7.6/i18next.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Courier New', monospace;
-            background: #0a0e27;
-            color: #e0e6ff;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-            border-bottom: 2px solid #00ff41;
-            padding-bottom: 20px;
-        }
-
-        h1 {
-            font-size: 2.2em;
-            color: #00ff41;
-            margin-bottom: 8px;
-            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
-        }
-
-        .subtitle {
-            font-size: 0.9em;
-            color: #00d4ff;
-        }
-
-        .card {
-            background: #1a1f3a;
-            border: 2px solid #00ff41;
-            border-radius: 8px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
-        }
-
-        h2 {
-            color: #00ff41;
-            margin-bottom: 15px;
-            font-size: 1.3em;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            color: #00d4ff;
-            font-weight: bold;
-            font-size: 0.9em;
-        }
-
-        input, textarea {
-            width: 100%;
-            padding: 12px;
-            background: #0a0e27;
-            border: 1px solid #00ff41;
-            border-radius: 4px;
-            color: #00ff41;
-            font-family: 'Courier New', monospace;
-            font-size: 0.95em;
-            transition: all 0.3s;
-        }
-
-        input::placeholder, textarea::placeholder {
-            color: #00ff4155;
-        }
-
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: #00d4ff;
-            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        select {
-            width: 100%;
-            padding: 12px;
-            background: #0a0e27;
-            border: 1px solid #00ff41;
-            border-radius: 4px;
-            color: #00ff41;
-            font-family: 'Courier New', monospace;
-            font-size: 0.95em;
-        }
-
-        .filter-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #00ff41;
-            color: #0a0e27;
-            border: none;
-            border-radius: 4px;
-            font-size: 0.95em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: 'Courier New', monospace;
-        }
-
-        button:hover {
-            background: #00d4ff;
-            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        .task-list {
-            margin-top: 15px;
-        }
-
-        .task-item {
-            background: #0a0e27;
-            border-left: 3px solid #00d4ff;
-            padding: 15px;
-            margin-bottom: 12px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: all 0.3s;
-        }
-
-        .task-item:hover {
-            border-left-color: #00ff41;
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
-        }
-
-        .task-item.completed {
-            opacity: 0.5;
-            border-left-color: #ff006e;
-        }
-
-        .task-item.completed .task-title {
-            text-decoration: line-through;
-            color: #00ff4177;
-        }
-
-        .task-content {
-            flex: 1;
-            cursor: pointer;
-        }
-
-        .task-title {
-            font-weight: bold;
-            color: #00ff41;
-            margin-bottom: 4px;
-            word-break: break-word;
-        }
-
-        .task-description {
-            font-size: 0.85em;
-            color: #00d4ff;
-        }
-
-        .task-actions {
-            display: flex;
-            gap: 8px;
-            margin-left: 15px;
-        }
-
-        .btn-action {
-            padding: 8px 12px;
-            border: 1px solid;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8em;
-            font-weight: bold;
-            transition: all 0.3s;
-            font-family: 'Courier New', monospace;
-            background: #0a0e27;
-        }
-
-        .btn-toggle {
-            border-color: #00ff41;
-            color: #00ff41;
-        }
-
-        .btn-toggle:hover {
-            background: #00ff41;
-            color: #0a0e27;
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
-        }
-
-        .btn-delete {
-            border-color: #ff006e;
-            color: #ff006e;
-        }
-
-        .btn-delete:hover {
-            background: #ff006e;
-            color: #0a0e27;
-            box-shadow: 0 0 10px rgba(255, 0, 110, 0.5);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: #00d4ff;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #00ff41;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .message {
-            padding: 12px;
-            margin-bottom: 15px;
-            border-radius: 4px;
-            font-weight: bold;
-        }
-
-        .error {
-            background: #ff006e22;
-            border: 1px solid #ff006e;
-            color: #ff006e;
-        }
-
-        .success {
-            background: #00ff4122;
-            border: 1px solid #00ff41;
-            color: #00ff41;
-        }
-
-        .architecture-info {
-            background: #0a0e27;
-            border: 1px solid #00d4ff;
-            padding: 15px;
-            border-radius: 4px;
-            margin-top: 20px;
-            font-size: 0.9em;
-        }
-
-        .architecture-info h3 {
-            color: #00d4ff;
-            margin-bottom: 10px;
-        }
-
-        .architecture-info ul {
-            margin-left: 20px;
-            line-height: 1.8;
-            color: #00ff41;
-        }
-
-        .architecture-info li {
-            margin-bottom: 6px;
-        }
-
-        .architecture-info strong {
-            color: #ff006e;
-        }
-
-        @media (max-width: 600px) {
-            h1 {
-                font-size: 1.6em;
-            }
-
-            .task-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .task-actions {
-                margin-left: 0;
-                margin-top: 10px;
-                width: 100%;
-            }
-
-            .btn-action {
-                flex: 1;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/app.css">
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>TASK MANAGER</h1>
-            <p class="subtitle">N-Layer Architecture Application</p>
-            <div style="margin-top: 15px;">
-                <button onclick="changeLanguage('es')" style="width: auto; padding: 8px 16px; margin-right: 10px;">Español</button>
-                <button onclick="changeLanguage('en')" style="width: auto; padding: 8px 16px;">English</button>
-                <a href="/countries.html" style="display: inline-block; margin-left: 10px; padding: 8px 16px; border: 1px solid #00d4ff; border-radius: 4px; color: #00d4ff; text-decoration: none;">PAÍSES</a>
-                <button id="logoutBtn" onclick="logout()" style="display: none; width: auto; padding: 8px 16px; margin-left: 10px; background: #ff006e; color: #0a0e27;">SALIR</button>
+        <header class="site-header">
+            <div class="brand-lockup">
+                <span class="brand-mark" aria-hidden="true">T</span>
+                <div>
+                    <p class="eyebrow">ORGANIZA TU DÍA</p>
+                    <h1>TASK MANAGER</h1>
+                    <p class="subtitle">N-Layer Architecture Application</p>
+                </div>
             </div>
+            <nav class="header-actions" aria-label="Preferencias y navegación">
+                <div class="language-switch">
+                    <button class="language-button" onclick="changeLanguage('es')">Español</button>
+                    <button class="language-button" onclick="changeLanguage('en')">English</button>
+                </div>
+                <a class="countries-link" href="/countries.html">PAÍSES</a>
+                <button id="logoutBtn" class="logout-button" onclick="logout()" style="display: none;">SALIR</button>
+            </nav>
         </header>
 
-        <div class="card" id="loginCard">
-            <h2>INICIAR SESIÓN</h2>
-            <form id="loginForm">
-                <div class="form-group">
-                    <label for="loginUsername">Usuario *</label>
-                    <input type="text" id="loginUsername" placeholder="Ingrese su usuario..." required>
+        <main class="content-grid">
+            <section class="card login-card" id="loginCard">
+                <p class="section-label">TU ESPACIO DE TRABAJO</p>
+                <h2>INICIAR SESIÓN</h2>
+                <p class="card-intro">Entra para organizar tus pendientes y mantener el día en orden.</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername">Usuario *</label>
+                        <input type="text" id="loginUsername" placeholder="Ingrese su usuario..." autocomplete="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña *</label>
+                        <input type="password" id="loginPassword" placeholder="Ingrese su contraseña..." autocomplete="current-password" required>
+                    </div>
+                    <button class="primary-button" type="submit">ENTRAR</button>
+                </form>
+                <div id="loginMessage" aria-live="polite"></div>
+            </section>
+
+            <section class="card task-entry-card" id="newTaskCard" hidden>
+                <p class="section-label">01 / CAPTURAR</p>
+                <h2>NEW TASK</h2>
+                <p class="card-intro">Anota lo que necesitas hacer. Puedes añadir contexto si hace falta.</p>
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Title *</label>
+                        <input type="text" id="taskTitle" placeholder="Enter task title..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" placeholder="Add task details..."></textarea>
+                    </div>
+                    <button class="primary-button" type="submit">CREATE</button>
+                </form>
+                <div id="message" aria-live="polite"></div>
+            </section>
+
+            <section class="card tasks-card" id="tasksCard" hidden>
+                <div class="card-heading">
+                    <div>
+                        <p class="section-label">02 / EN CURSO</p>
+                        <h2>TASKS</h2>
+                    </div>
+                    <div class="filter-bar">
+                        <label class="visually-hidden" for="taskFilter">Filtrar tareas</label>
+                        <select id="taskFilter">
+                            <option value="all">ALL</option>
+                            <option value="pending">PENDING</option>
+                            <option value="completed">COMPLETED</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="loginPassword">Contraseña *</label>
-                    <input type="password" id="loginPassword" placeholder="Ingrese su contraseña..." required>
+                <div id="taskList" class="task-list" aria-live="polite">
+                    <div class="loading">LOADING...</div>
                 </div>
-                <button type="submit">ENTRAR</button>
-            </form>
-            <div id="loginMessage"></div>
-        </div>
+            </section>
 
-        <div class="card" id="newTaskCard" hidden>
-            <h2>NEW TASK</h2>
-            <form id="taskForm">
-                <div class="form-group">
-                    <label for="taskTitle">Title *</label>
-                    <input type="text" id="taskTitle" placeholder="Enter task title..." required>
+            <section class="card external-api-card" id="externalApiCard" hidden>
+                <div class="card-heading">
+                    <div>
+                        <p class="section-label">UNA PAUSA PARA EXPLORAR</p>
+                        <h2>EXTERNAL API</h2>
+                    </div>
+                    <button class="quiet-button" onclick="loadExternalData()">REFRESH DATA</button>
                 </div>
-                <div class="form-group">
-                    <label for="taskDescription">Description</label>
-                    <textarea id="taskDescription" placeholder="Add task details..."></textarea>
+                <div id="externalApiContent">
+                    <div class="loading">LOADING...</div>
                 </div>
-                <button type="submit">CREATE</button>
-            </form>
+            </section>
 
-            <div id="message"></div>
-        </div>
-
-        <div class="card" id="tasksCard" hidden>
-            <h2>TASKS</h2>
-            <div class="filter-bar">
-                <select id="taskFilter">
-                    <option value="all">ALL</option>
-                    <option value="pending">PENDING</option>
-                    <option value="completed">COMPLETED</option>
-                </select>
-            </div>
-            <div id="taskList" class="task-list">
-                <div class="loading">LOADING...</div>
-            </div>
-        </div>
-
-        <div class="card" id="externalApiCard" hidden>
-            <h2>EXTERNAL API</h2>
-            <div id="externalApiContent">
-                <div class="loading">LOADING...</div>
-            </div>
-            <button onclick="loadExternalData()" style="margin-top: 15px;">REFRESH DATA</button>
-        </div>
-
-        <div class="card architecture-info" id="archCard" hidden>
-            <h3>ARCHITECTURE</h3>
-            <ul>
-                <li><strong>Presentation:</strong> User interface and HTTP handling</li>
-                <li><strong>Business:</strong> Validation and business logic</li>
-                <li><strong>Data:</strong> Database access and persistence</li>
-                <li><strong>Database:</strong> NeonDB PostgreSQL storage</li>
-            </ul>
-        </div>
+            <section class="card architecture-info" id="archCard" hidden>
+                <p class="section-label">CÓMO ESTÁ CONSTRUIDO</p>
+                <h3>ARCHITECTURE</h3>
+                <ul>
+                    <li><strong>Presentation</strong><span>User interface and HTTP handling</span></li>
+                    <li><strong>Business</strong><span>Validation and business logic</span></li>
+                    <li><strong>Data</strong><span>Database access and persistence</span></li>
+                    <li><strong>Database</strong><span>NeonDB PostgreSQL storage</span></li>
+                </ul>
+            </section>
+        </main>
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
@@ -398,7 +117,7 @@
         const translations = {
             es: {
                 title: 'Gestor de Tareas',
-                subtitle: 'Aplicación de Arquitectura N-Capas',
+                subtitle: 'By Elias Manchego',
                 loading: 'Cargando...',
                 refresh: 'ACTUALIZAR DATOS',
                 newTask: 'NUEVA TAREA',
@@ -512,14 +231,14 @@
         function updateUITranslations() {
             document.querySelector('h1').textContent = t('title');
             document.querySelector('.subtitle').textContent = t('subtitle');
-            document.querySelector('h2').textContent = t('newTask');
+            document.querySelector('#newTaskCard h2').textContent = t('newTask');
             document.querySelector('label[for="taskTitle"]').textContent = t('titleLabel');
             document.querySelector('#taskTitle').placeholder = t('titlePlaceholder');
             document.querySelector('label[for="taskDescription"]').textContent = t('descriptionLabel');
             document.querySelector('#taskDescription').placeholder = t('descriptionPlaceholder');
             document.querySelector('#taskForm button').textContent = t('create');
-            document.querySelectorAll('.card h2')[1].textContent = t('tasks');
-            document.querySelectorAll('.card h2')[2].textContent = t('externalApi');
+            document.querySelector('#tasksCard h2').textContent = t('tasks');
+            document.querySelector('#externalApiCard h2').textContent = t('externalApi');
             document.querySelector('button[onclick="loadExternalData()"]').textContent = t('refresh');
             document.querySelector('.architecture-info h3').textContent = t('architecture');
             const archItems = document.querySelectorAll('.architecture-info li');
@@ -825,10 +544,10 @@
                 const data = await response.json();
 
                 contentDiv.innerHTML = `
-                    <div style="background: #0a0e27; padding: 15px; border-radius: 4px; border-left: 3px solid #00d4ff;">
-                        <div style="color: #00ff41; font-weight: bold; margin-bottom: 8px;">${escapeHtml(data.title)}</div>
-                        <div style="color: #00d4ff; font-size: 0.9em;">${escapeHtml(data.body)}</div>
-                        <div style="color: #ff006e; font-size: 0.8em; margin-top: 10px;">Post ID: ${data.id} | User ID: ${data.userId}</div>
+                    <div class="external-entry">
+                        <div class="external-entry-title">${escapeHtml(data.title)}</div>
+                        <div class="external-entry-body">${escapeHtml(data.body)}</div>
+                        <p class="external-entry-meta">Post ID: ${data.id} | User ID: ${data.userId}</p>
                     </div>
                 `;
             } catch (error) {
